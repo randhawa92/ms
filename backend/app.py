@@ -1,4 +1,3 @@
-import pywhatkit
 import threading
 import os
 import re
@@ -272,93 +271,6 @@ def generate_messages():
             "success": False,
             "message": str(e)
         }), 500
-
-
-# WHATSAPP ROUTE
-
-@app.route("/send-whatsapp", methods=["POST"])
-def send_whatsapp():
-
-    print("\n========== WHATSAPP REQUEST ==========", flush=True)
-
-    if not whatsapp_lock.acquire(blocking=False):
-        print("Another operation is running", flush=True)
-
-        return jsonify({
-            "success": False,
-            "message": "Another WhatsApp operation is running"
-        }), 409
-
-    try:
-        data = request.get_json(silent=True) or {}
-
-        phone = str(data.get("phone", "")).strip()
-        message = str(data.get("message", "")).strip()
-
-        approved = data.get("approved") is True
-        consent = data.get("consent") is True
-
-        print("API ROUTE HIT", flush=True)
-        print("Phone received:", phone, flush=True)
-
-        if not phone or not message:
-            return jsonify({
-                "success": False,
-                "message": "Phone and message are required"
-            }), 400
-
-        if not approved or not consent:
-            return jsonify({
-                "success": False,
-                "message": "Approval and recipient consent are required"
-            }), 403
-
-        if not validate_phone(phone):
-            return jsonify({
-                "success": False,
-                "message": "Invalid phone number"
-            }), 400
-
-        clean_phone = re.sub(r"[+\-\s()]", "", phone)
-
-        if clean_phone.endswith(".0"):
-            clean_phone = clean_phone[:-2]
-
-        if len(clean_phone) == 10:
-            clean_phone = "+91" + clean_phone
-        else:
-            clean_phone = "+" + clean_phone
-
-        print("Normalized phone:", clean_phone, flush=True)
-        print("Starting WhatsApp automation...", flush=True)
-
-        # Opens WhatsApp Web and prepares the message.
-        # The user must review and manually send it.
-        pywhatkit.sendwhatmsg_instantly(
-            phone_no=clean_phone,
-            message=message,
-            wait_time=20,
-            tab_close=False
-        )
-
-        print("PyWhatKit function returned.", flush=True)
-
-        return jsonify({
-            "success": True,
-            "message": "WhatsApp Web automation initiated. Review and manually send the message; delivery is not confirmed."
-        })
-
-    except Exception as e:
-        print("WHATSAPP ERROR:", repr(e), flush=True)
-
-        return jsonify({
-            "success": False,
-            "message": str(e)
-        }), 500
-
-    finally:
-        whatsapp_lock.release()
-
 
 # RUN SERVER
 
