@@ -1,0 +1,24 @@
+﻿__pycache__/
+*.py[cod]
+venv/
+.venv/
+backend/venv/
+desktop-agent/build/
+desktop-agent/dist/
+desktop-agent/PyWhatKit_DB.txt
+installer/*.exe
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Git history backups
+.git_old/
+.git_backup/
+
+# Secrets and local data
+backend/.env
+backend/PyWhatKit_DB.txt
+.git_old/
+.git_backup/
+backend/.env
+backend/PyWhatKit_DB.txt
