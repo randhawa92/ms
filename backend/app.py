@@ -1,4 +1,3 @@
-
 import pywhatkit
 import threading
 import os
